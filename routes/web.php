@@ -1,36 +1,50 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\ProdukController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\MahasiswaController;
+use App\Http\Controllers\MatakuliahController;
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\InfoController;
+use App\Http\Controllers\ProdukController;
+use App\Http\Controllers\BukuController;
+use App\Http\Controllers\KategoriController;
 
-Route::resource('mahasiswa', MahasiswaController::class);
+Route::get('/halo', [InfoController::class, 'halo']);
+Route::get('/ikmi', [InfoController::class, 'kampus']);
+Route::get('/dosen', [InfoController::class, 'dosen']);
+Route::get('/mahasiswa/{nama}/{nim}', [InfoController::class, 'detailMahasiswa']);
+Route::resource('produk', ProdukController::class);
+Route::resource('koleksi', BukuController::class);
+Route::resource('kategori', KategoriController::class);
 
-/*
-|--------------------------------------------------------------------------
-| Web Routes
-|--------------------------------------------------------------------------
-*/
-
-// Halaman Utama (Modul 1a)
 Route::get('/', function () {
     return view('welcome');
 });
 
-// Halaman Profil Terpisah (Modul 1a)
-Route::get('/profil', function () {
-    return view('profil');
+// Update Dashboard untuk Tugas Mandiri 1
+Route::get('/dashboard', function () {
+    $totalMahasiswa = \App\Models\Mahasiswa::count(); 
+    $totalMatkul = \App\Models\Matakuliah::count();
+    
+    return view('dashboard', compact('totalMahasiswa', 'totalMatkul'));
+})->middleware(['auth', 'verified'])->name('dashboard');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    // 1. Definisikan Route Delete secara manual agar bisa dipasang Middleware Custom
+    // WAJIB tambah ->name(...) agar route('mahasiswa.destroy') di Blade bisa jalan
+    Route::delete('/mahasiswa/{mahasiswa}', [MahasiswaController::class, 'destroy'])
+        ->middleware('App\Http\Middleware\CheckEmailIkmi')
+        ->name('mahasiswa.destroy');
+
+    // 2. Resource Mahasiswa (kecuali destroy karena sudah didefinisikan secara manual di atas)
+    Route::resource('mahasiswa', MahasiswaController::class)->except(['destroy']);
+    
+    // 3. Resource Matakuliah
+    Route::resource('matakuliah', MatakuliahController::class);
 });
 
-// --- RUTE BARU MODUL 1b (CV STATIS) ---
-Route::get('/cv', function () {
-    return view('cv');
-});
-
-// --- RUTE CRUD PRODUK (DATABASE) ---
-Route::get('/produk', [ProdukController::class, 'index']);
-Route::get('/produk/tambah', [ProdukController::class, 'create']);
-Route::post('/produk/simpan', [ProdukController::class, 'store']);
-Route::get('/produk/edit/{id}', [ProdukController::class, 'edit']);
-Route::post('/produk/update/{id}', [ProdukController::class, 'update']);
-Route::delete('/produk/hapus/{id}', [ProdukController::class, 'destroy']);
+require __DIR__.'/auth.php';

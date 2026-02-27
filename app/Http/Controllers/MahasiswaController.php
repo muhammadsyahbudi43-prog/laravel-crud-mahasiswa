@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Mahasiswa;
+use App\Models\Matakuliah;
 use Illuminate\Http\Request;
 
 class MahasiswaController extends Controller
@@ -12,7 +13,7 @@ class MahasiswaController extends Controller
      */
     public function index()
     {
-        $mahasiswas = Mahasiswa::all();
+        $mahasiswas = Mahasiswa::with('matakuliah')->get();
         return view('mahasiswa.index', compact('mahasiswas'));
     }
 
@@ -21,7 +22,8 @@ class MahasiswaController extends Controller
      */
     public function create()
     {
-        return view('mahasiswa.create');
+        $matakuliah = Matakuliah::all();
+        return view('mahasiswa.create', compact('matakuliah'));
     }
 
     /**
@@ -33,7 +35,7 @@ class MahasiswaController extends Controller
             'nim' => 'required|unique:mahasiswas,nim',
             'nama' => 'required',
             'kelas' => 'required',
-            'matakuliah' => 'required',
+            'matakuliah_id' => 'required|exists:matakuliahs,id',
         ]);
 
         Mahasiswa::create($request->all());
@@ -48,7 +50,9 @@ class MahasiswaController extends Controller
     public function edit($nim)
     {
         $mahasiswa = Mahasiswa::findOrFail($nim);
-        return view('mahasiswa.edit', compact('mahasiswa'));
+        $matakuliah = Matakuliah::all();
+
+        return view('mahasiswa.edit', compact('mahasiswa', 'matakuliah'));
     }
 
     /**
@@ -59,7 +63,7 @@ class MahasiswaController extends Controller
         $request->validate([
             'nama' => 'required',
             'kelas' => 'required',
-            'matakuliah' => 'required',
+            'matakuliah_id' => 'required|exists:matakuliahs,id',
         ]);
 
         $mahasiswa = Mahasiswa::findOrFail($nim);

@@ -39,9 +39,16 @@
                     <td>{{ $mhs->nim }}</td>
                     <td>{{ $mhs->nama }}</td>
                     <td>{{ $mhs->kelas }}</td>
-                    <td>{{ $mhs->matakuliah }}</td>
+
+                    {{-- PERBAIKAN DI SINI --}}
+                    <td>
+                        {{ $mhs->matakuliah->kode_mk ?? '-' }} -
+                        {{ $mhs->matakuliah->nama_mk ?? '-' }}
+                    </td>
+
                     <td class="text-center">
-                        <a href="{{ route('mahasiswa.edit', $mhs->nim) }}" class="btn btn-warning btn-sm">
+                        <a href="{{ route('mahasiswa.edit', $mhs->nim) }}" 
+                           class="btn btn-warning btn-sm">
                             Edit
                         </a>
 

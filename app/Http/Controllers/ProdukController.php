@@ -32,16 +32,16 @@ class ProdukController extends Controller
         return redirect('/produk')->with('success', 'Produk berhasil ditambahkan!');
     }
 
-    public function edit($id)
-    {
-        // PENGAMAN 2: Fail if Not Found
-        // Jika ID tidak ada di DB, dia akan otomatis memunculkan halaman 404
-        // bukan error putih berantakan
-        $produk = Produk::findOrFail($id); 
-        
-        return view('produk.edit', compact('produk'));
-    }
-
+    public function edit(string $id)
+{
+    // Mengikuti pola pengembalian teks pada modul halaman 11
+    return "Halaman Form Edit Produk dengan ID: " . $id;
+}
+    public function show($id)
+{
+        $produk = Produk::findOrFail($id);
+        return view('produk.show', compact('produk'));
+}
     public function update(Request $request, $id)
     {
         // PENGAMAN 3: Validasi saat Update
